@@ -1,0 +1,9 @@
+status,split,chases,wins
+Official,train,1040,523
+Domestic,train,3141,1654
+Non-official,train,207,109
+Domestic,validation,477,232
+Official,validation,386,195
+Domestic,test,2028,1097
+Official,test,1809,947
+Non-official,test,1,1

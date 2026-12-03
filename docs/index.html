@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#143c32" />
+  <title>When Does a Chase Turn? | Cricket match explorer</title>
+  <link rel="icon" href="wickets.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css" />
+  <script defer src="vendor/d3.v7.min.js"></script>
+  <script defer src="charts.js"></script>
+  <script defer src="search.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to dashboard</a>
+  <header class="mast"><div class="inner mastline">
+    <div class="brand"><img src="wickets.svg" alt="" /><div><h1>When does a chase turn<span>?</span></h1><p>Follow the chase. Compare the forecasts. Find the turning points.</p></div></div>
+    <div class="header-right"><span>Md Saidur Rahman <small>CIS 5930 · Florida State University</small></span><button id="open-method" class="method-button">Models &amp; methods</button></div>
+  </div></header>
+  <main id="main" class="inner">
+    <div id="error" role="alert" hidden></div>
+    <div id="filterstatus" hidden><span></span><button id="clearfilter">Clear event filter</button></div>
+    <section class="selection" aria-label="Select a match">
+      <fieldset class="format"><legend>Match format</legend><div>
+        <label><input type="radio" name="format" value="t20" checked /><span>T20</span></label>
+        <label><input type="radio" name="format" value="oneday" /><span>One-day</span></label>
+      </div></fieldset>
+      <div class="searchbox"><label for="search">Find a match <span id="indexcount"></span></label><div class="searchwrap"><span aria-hidden="true">⌕</span><input type="search" id="search" placeholder="India chasing, Australia defending, team, date or venue" autocomplete="off" aria-controls="results" aria-expanded="false" /></div><div id="results" hidden></div></div>
+      <div class="presets"><label for="featured">Featured chases</label><select id="featured"></select></div>
+      <div class="overview-label"><strong>One connected view</strong><span>Hover or select a delivery to explore.</span></div>
+    </section>
+    <div class="dashboard">
+      <section id="explorer" class="panel" aria-labelledby="matchtitle">
+        <div class="matchhead"><div><div class="category" id="matchkicker">Selected match</div><h2 id="matchtitle">Loading match…</h2><p id="matchmeta" class="muted"></p></div><div class="resultblock"><div><small>Target</small><strong id="target">–</strong></div><div><small>Final score</small><strong id="finalscore">–</strong></div></div></div>
+        <div class="explorer-grid"><div class="plot-column">
+          <div class="chartheading"><h3>Chase win probability</h3><div class="line-legend"><span class="m2-key">M2 · Context</span><span class="m3-key">M3 · Players</span></div></div>
+          <div id="trajectory" class="chart"></div><div class="striplegend" id="striplegend"></div>
+          <div class="quick"><span>Highlight</span><div id="quickfilters"></div></div>
+        </div><aside class="deliverypanel" aria-label="Selected delivery">
+          <div class="ballchoice"><strong id="read-over">Selected delivery</strong><div class="scrub"><button id="previous" aria-label="Previous delivery">‹</button><input id="ballslider" type="range" min="0" value="0" aria-label="Delivery in chase" /><button id="next" aria-label="Next delivery">›</button></div></div>
+          <div class="deliveryread"><strong id="read-state"></strong><span id="read-batters"></span><span id="read-event"></span></div>
+          <div id="model-readout" class="model-readout" aria-live="off"><div><small>M2 · Context</small><strong id="read-m2">–</strong></div><div><small>M3 · Players</small><strong id="read-m3">–</strong></div><div><small>M3 − M2</small><strong id="read-gap">–</strong></div></div>
+          <p class="tinyhint">Probability difference, not a measured causal effect.</p>
+          
+        </aside></div>
+        <p id="modelnote" class="sr-only"></p>
+      </section>
+      <section id="players" class="panel" aria-labelledby="phase-title">
+        <div class="secthead"><div class="category">Across held-out matches</div><h2 id="phase-title">When do players matter?</h2></div>
+        <label class="sr-only" for="phase-metric">Phase comparison measure</label><select id="phase-metric"><option value="loss">Predictive improvement · M3 − M2 log loss</option><option value="gap">Forecast difference · mean |M3 − M2| in pp</option><option value="brier">Predictive improvement · M3 − M2 Brier</option></select>
+        <p id="phase-guide" class="chart-note"></p><div id="phase-chart" class="chart"></div><p id="phase-insight" class="phase-insight"></p><p id="phase-read" class="chart-note">Focus a point for the counts and estimates.</p>
+        <div class="panel-foot">95% intervals · 1,000 match resamples. <button id="open-phase" class="text-button">Details &amp; data</button></div>
+      </section>
+      <section id="whatif" class="panel" aria-labelledby="heat-title">
+        <div class="secthead"><div class="category">Selected state · M1 baseline</div><h2 id="heat-title">Chase pressure</h2></div>
+        <div class="sliderline"><label for="wickets">Wickets in hand <strong id="wlabel">10</strong></label><input id="wickets" type="range" min="0" max="10" value="10" /></div><div id="heat" class="chart"></div><div class="ramp"><span>0%</span><i></i><span>100%</span><b>Win probability</b></div><p class="readout" id="heatread">Move across the grid to inspect a state.</p>
+      </section>
+      <section id="turns" class="panel" aria-labelledby="turn-title">
+        <div class="secthead"><div class="category">Across held-out matches · M3</div><h2 id="turn-title">Frequency and swing</h2></div>
+        <div class="event-controls"><label for="eventgroup"><span class="sr-only">Event group</span><select id="eventgroup"><option value="delivery">Deliveries</option><option value="span">Overs &amp; sequences</option></select></label><label for="pressure"><span class="sr-only">Win probability before event</span><select id="pressure"><option value="all">All pressure levels</option><option value="low">Below 30%</option><option value="close">30–70% (close)</option><option value="high">Above 70%</option></select></label></div>
+        <div id="scatter" class="chart"></div><div id="scatlegend" class="compactlegend"></div><p id="scatterread" class="readout">Select a shape to find matching chases.</p><span id="turnmodel" class="sr-only"></span>
+      </section>
+      <section id="trust" class="panel" aria-labelledby="trust-title">
+        <div class="secthead"><div class="category">Across held-out states</div><h2 id="trust-title">How reliable are the odds?</h2></div><div id="calibration" class="chart"></div><div id="callegend" class="compactlegend"></div><div id="metricstable" class="testsummary"></div><p class="panel-foot">Lower log loss and Brier are better.</p>
+      </section>
+      <section id="compare" class="panel" aria-labelledby="compare-title">
+        <div class="secthead"><div class="category">Both formats · M3</div><h2 id="compare-title">How chases unfold</h2></div><div id="comparecharts"></div><div class="compactlegend"><span><i style="background:#0072b2"></i>Won</span><span><i style="background:#a34c28"></i>Lost</span></div><p class="panel-foot">Win probability; finished chases keep their outcome.</p>
+      </section>
+    </div>
+  </main>
+  <footer><div class="inner"><span>12,446 men’s regulation chases · Cricsheet · iTTVis / OBTracker design inspiration</span><span><a id="repo" hidden>Project source</a><button id="open-sources" class="text-button">Sources &amp; limitations</button></span></div></footer>
+  <dialog id="methods" aria-labelledby="methods-title"><div class="dialog-head"><h2 id="methods-title">Models, evidence and assumptions</h2><button id="close-method" aria-label="Close models and methods">Close</button></div>
+    <h3>Why these three models?</h3>
+    <p>M1 is a regularized logistic regression baseline using runs needed, balls left, wickets and simple transformations, including a wickets-by-balls interaction. It provides an interpretable reference and a smooth what-if surface without team or player identities.</p>
+    <p>M2 uses histogram gradient boosting for the state, target, era, team Elo and recent scoring context. Trees can learn nonlinear relationships and interactions, such as the way required rate and remaining wickets jointly affect a chase. M3 uses the same learner with player features added: prior batting strike rates and averages, prior bowler economy and balls per wicket, limited-history flags, and the current pair’s balls faced in this innings.</p>
+    <p>M2 and M3 share training rows, the same 18-setting search grid and evaluation procedure. Their selected settings can differ. Comparing them estimates the incremental predictive value of the player feature bundle. M1 versus M2 changes both the learner and the inputs, so it is not a feature-only ablation. M3 versus M2 does not isolate historical records from current-innings batter experience.</p>
+    <h3>Reading the phase comparison</h3>
+    <p>Negative M3 − M2 log loss or Brier values favor M3. Mean |M3 − M2| reports how much the forecasts differ, in percentage points; a large difference does not by itself mean better predictions. The chart shows both formats on the same scale for each measure.</p>
+    <p>Scores use full-precision forecasts on nonterminal 2023–26 states, including openings. Every bootstrap draw resamples whole matches and reuses that draw across both models and all phases. Scores are weighted by states; longer chases contribute more. Intervals are pointwise and conditional on the saved models. Later phases include only matches still in progress, so phase populations differ. The phase analysis is exploratory because this evaluation set previously helped diagnose state artifacts.</p>
+    <p id="testdates"></p><p id="bootstrap"></p>
+    <div class="downloads"><a href="data/phase_comparison_t20.json" download>Download T20 phase data</a><a href="data/phase_comparison_oneday.json" download>Download one-day phase data</a></div>
+    <div id="phase-table"></div>
+    <h3>Training, histories and calibration</h3><p>Models were tuned on 2021 after fitting through 2020, then refitted on all pre-2022 states. Four date blocks in 2022 were used for out-of-fold calibration selection. All six models selected raw forecasts. Historical profiles use matches completed before the prediction date, with format-average fallback for fewer than 100 prior balls and shrinkage for established histories. The 2023–26 split was reserved for scoring, but subsequently informed diagnostics; a later season would be needed for a fresh independent assessment.</p>
+    <h3>Glossary and scope</h3><dl>
+      <dt>Chase and legal ball</dt><dd>The second innings, when the batting team tries to reach the target. Wides and no-balls add runs without using a legal ball.</dd>
+      <dt>Phases</dt><dd>T20: powerplay overs 1–6, middle 7–15, death 16–20. One-day: powerplay 1–10, middle 11–40, death 41–50. Delivery states use the phase of the delivery just completed. The opening state belongs to the powerplay.</dd>
+      <dt>Swings and endpoints</dt><dd>A swing is the change in the selected explorer forecast after a delivery, in percentage points. Event statistics and largest swings use M3 in this frozen project. Reaching the target sets the terminal probability to 100%; exhausting balls or wickets while short sets it to 0%. Terminal states are excluded from predictive scoring. Finishing deliveries form a separate event group; ordinary spans exclude terminal endings.</dd>
+      <dt>Limits</dt><dd>Men’s full-allowance regulation T20 and one-day chases only. Rain-adjusted matches, ties and super overs are excluded. Coverage varies by competition. Pitch, dew and the unused batting order are unavailable. Rare states and limited player histories need caution. Match curves are rounded to 0.1 percentage point for display; all evaluation metrics use full precision.</dd>
+      <dt>Heatmap</dt><dd>M1 only. The marker follows the selected state. Changing wickets explores a hypothetical situation. One-day cells are spaced by three runs and six balls. The heatmap does not incorporate the chosen players or team.</dd>
+    </dl>
+    <details id="patterns"><summary>Frequent three-ball patterns · selected format · all states</summary><div id="patternrows"></div></details>
+<details class="toplist"><summary>Three largest M3 swings</summary><div id="topturns"></div></details>
+    <h3>Data and design sources</h3><p><a href="https://cricsheet.org/downloads/">Cricsheet</a> supplies the match data under <a href="https://opendatacommons.org/licenses/by/1-0/">ODC-BY 1.0</a>. The timeline and event strip adapt <a href="https://doi.org/10.1109/TVCG.2017.2744218">iTTVis</a>; the event-frequency view draws on <a href="https://doi.org/10.1109/TVCG.2022.3209373">OBTracker</a>. The app uses bundled <a href="https://d3js.org/">D3</a> assets and models trained with <a href="https://scikit-learn.org/stable/modules/ensemble.html">scikit-learn</a>.</p>
+  </dialog>
+  <div id="tooltip" role="tooltip" hidden></div><div id="status" role="status" aria-live="polite"></div>
+</body>
+</html>
