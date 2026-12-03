@@ -18,35 +18,6 @@ The `docs` and `src` folders must sit directly beside `run.py`. The dashboard ca
 py -m http.server 8000 --bind 127.0.0.1 --directory docs
 ```
 
-## Publish on GitHub Pages
-
-1. Create a new public GitHub repository named `cricket-chase-turns`. Leave README, license and gitignore initialization unchecked.
-2. Install Git if needed. In the extracted project folder, run the commands below, replacing YOUR_USERNAME with your GitHub username.
-
-```powershell
-git init
-git add .
-git commit -m "Add cricket chase dashboard"
-git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/cricket-chase-turns.git
-git push -u origin main
-```
-
-3. In the repository, open Settings > Pages. Select Deploy from a branch, choose main and /docs, then Save.
-4. Wait for the Pages deployment to finish. Settings > Pages displays the live URL, normally https://YOUR_USERNAME.github.io/cricket-chase-turns/.
-
-No Python server or build step is needed on GitHub Pages. The complete browser app is in `docs`. Its assets use relative paths. The included `.gitignore` keeps processed analysis inputs out of Git, while the ready-to-use browser data stays included. Use Git to push the extracted files; do not upload the ZIP itself.
-
-For later changes:
-
-```powershell
-git add .
-git commit -m "Update dashboard"
-git push
-```
-
-Official instructions: https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site
-
 ## Analysis and checks
 
 The ZIP includes source code, fitted models, saved predictions, processed analysis inputs and tests. Install the pinned dependencies only when running analysis:
